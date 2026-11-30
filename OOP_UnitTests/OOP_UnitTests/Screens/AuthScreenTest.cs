@@ -82,7 +82,7 @@ namespace OOP_UnitTests.Screens {
 
         [TestMethod]
         public void LoginScreen_GuestAccountAttempt_RejectsLoginAndOutputsError() {
-            var guest = new User(0, "GuestAccount", UserService.HashPassword("guest123"));
+            var guest = new User(0, "GuestAccount", PasswordService.HashPassword("guest123"));
             _appData.Users.Add(guest);
 
             _testConsole.Input.PushTextWithEnter("GuestAccount");

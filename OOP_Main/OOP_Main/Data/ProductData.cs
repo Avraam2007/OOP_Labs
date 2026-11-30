@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using static OOP_Main.Utilities.Exceptions;
 
 namespace OOP_Main.Repositories {
-    public class ProductData: BaseDataRepository<Product, string> {
+    public class ProductData: DataRepository<Product, string> {
         public List<Product> Products => Items;
         private readonly HashSet<string> _registeredArticles = new HashSet<string>();
 

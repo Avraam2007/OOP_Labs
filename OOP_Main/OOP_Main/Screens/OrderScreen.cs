@@ -1,4 +1,5 @@
 ﻿using OOP_Main.Builders;
+using OOP_Main.Bundles;
 using OOP_Main.Comparers;
 using OOP_Main.Entities;
 using OOP_Main.FileIO;
@@ -9,6 +10,7 @@ using Spectre.Console;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using static OOP_Main.Utilities.Exceptions;
 
 namespace OOP_Main.Screens {
@@ -19,7 +21,7 @@ namespace OOP_Main.Screens {
             if (_appData.CurrentUser.IsEmpty()) {
                 DefaultErrorOutput($"The access is forbidden");
                 return BackToMenuPrompt(
-                    GetEnumDescription(MenuOption.SignUp)
+                    MenuOptionExtensions.GetDescription(MenuOption.SignUp)
                 );
             }
 
@@ -31,7 +33,7 @@ namespace OOP_Main.Screens {
                     .AddChoices("By ID (default)", "By total price (from the cheapest)")
             );
 
-            var orders = CheckIfUserIsAdmin(_appData.CurrentUser) ?
+            var orders = AuthHelper.CheckIfUserIsAdmin(_appData.CurrentUser) ?
                 _appData.Orders :
                 _appData.GetOrdersFromUser(_appData.CurrentUser.Value.Id);
 
@@ -48,6 +50,72 @@ namespace OOP_Main.Screens {
             return ShowListScreen("Orders", ordersToSort, extraErrorMessage: "You can create it.");
         }
 
+        private void RenderCurrentOrderState(IEnumerable<Product> catalog) {
+            if (!Tools.ValidateArray(catalog)) {
+                DefaultMarkupOutput("[grey]Current order is empty (0 items).[/]\n");
+                return;
+            }
+
+            var groupedItems = catalog
+                .GroupBy(p => p.Article)
+                .Select(g => {
+                    var first = g.First();
+                    int count = g.Count();
+                    double groupTotal = first.Price * count;
+                    return $"* {first.Name} * {count} ([green]{PriceTools.GetCurrencyOutput(groupTotal)}[/])";
+                });
+
+
+            var itemsList = string.Join("\n", groupedItems);
+            double rawTotal = catalog.Sum(item => item.Price);
+
+            StringBuilder panelContent = new StringBuilder();
+
+            panelContent.Append($"{itemsList}\n\n");
+            panelContent.Append($"[bold]Items count:[/] {catalog.Count()}\n");
+            panelContent.Append($"[bold]Raw total:[/] {PriceTools.GetCurrencyOutput(rawTotal)}\n");
+
+            var panel = new Panel(new Markup(panelContent.ToString())) {
+                Header = new PanelHeader($"[blue] New order [/]").Centered(),
+                Border = BoxBorder.DashedWide,
+                BorderStyle = new Style(Color.Blue)
+            };
+
+            AnsiConsole.Write(panel);
+            AnsiConsole.WriteLine();
+        }
+
+        private void RemoveProductFromOrder(ProductCatalogCollection products, List<Product> availableProducts) {
+            ShowHeader("Removing product from order");
+
+            const string cancelOption = "Cancel";
+            var bundleItemNames = products.Select(p => p.Name).ToHashSet();
+            bundleItemNames.Add(cancelOption);
+
+            var removePrompt = new SelectionPrompt<string>()
+                .Title("Select [bold green]product[/] to remove from order")
+                .PageSize(15)
+                .AddChoices(bundleItemNames);
+
+            var itemToRemoveName = AnsiConsole.Prompt(removePrompt);
+
+            if (itemToRemoveName == cancelOption) {
+                return;
+            }
+
+            var productToRemove = products.FirstOrDefault(p => p.Name == itemToRemoveName);
+            if (productToRemove != null) {
+                var itemsToRemove = products.Where(p => p.Article == productToRemove.Article).ToList();
+                foreach (var item in itemsToRemove) {   
+                    products.Remove(item);
+                }
+
+                if (!availableProducts.Any(p => p.Article == productToRemove.Article)) {
+                    availableProducts.Add(productToRemove);
+                }
+            }
+        }
+
         public string Create() {
             ShowHeader("Creating order");
 
@@ -57,6 +125,7 @@ namespace OOP_Main.Screens {
             }
 
             const string exitOption = "Exit";
+            const string removeOption = "Remove product from order";
 
             ProductCatalogCollection catalog = new ProductCatalogCollection();
 
@@ -82,16 +151,31 @@ namespace OOP_Main.Screens {
                     categoriesList = new List<string>();
                 }
 
-                var selectedCategory = AnsiConsole.Prompt(
-                    new SelectionPrompt<string>()
-                        .Title("Choose [green]product category[/]:")
-                        .AddChoices(categoriesList)
-                        .UseConverter(c => c == null ? exitOption : c.AddSpacesBetweenCapitalizedWords())
-                        .AddChoices((string)null)
-                );
+                if (catalog.Count > 0) {
+                    RenderCurrentOrderState(catalog);
+                }
+
+                var categoryPrompt = new SelectionPrompt<string>()
+                    .Title("Choose [green]product category[/]:")
+                    .UseConverter(c => c == null ? exitOption : c.AddSpacesBetweenCapitalizedWords())
+                    .AddChoices(categoriesList);
+
+                if (catalog.Count > 0) {
+                    categoryPrompt.AddChoices(removeOption);
+                }
+
+                categoryPrompt.AddChoices((string)null);
+
+                var selectedCategory = AnsiConsole.Prompt(categoryPrompt);
 
                 if (selectedCategory == null) {
                     isChosenExit = true;
+                    continue;
+                }
+
+                if (selectedCategory == removeOption) {
+                    RemoveProductFromOrder(catalog, availableProducts);
+                    ShowHeader("Creating order");
                     continue;
                 }
 
@@ -100,7 +184,7 @@ namespace OOP_Main.Screens {
                 var prompt = new SelectionPrompt<Product>()
                     .Title("Select [green]product[/] to order")
                     .PageSize(15)
-                    .UseConverter(p => p == null ? exitOption : $"{p.Name} - {p.Price.GetCurrencyOutput()}$")
+                    .UseConverter(p => p == null ? exitOption : $"{p.Name} - {p.Price.GetCurrencyOutput()}")
                     .AddChoices(filteredProducts);
 
                 var productChoice = AnsiConsole.Prompt(prompt);

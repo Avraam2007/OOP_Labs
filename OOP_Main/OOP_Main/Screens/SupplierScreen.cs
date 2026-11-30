@@ -49,7 +49,7 @@ namespace OOP_Main.Screens {
 
             try {
                 _appData.AddSupplier(name, email, phone, rating);
-                DefaultSuccessOutput($"New supplier is created! You can check it on \"{GetEnumDescription(MenuOption.ShowSuppliers)}\" screen.");
+                DefaultSuccessOutput($"New supplier is created! You can check it on \"{MenuOptionExtensions.GetDescription(MenuOption.ShowSuppliers)}\" screen.");
             }
             catch (ArgumentException ex) {
                 DefaultErrorOutput(ex.Message);

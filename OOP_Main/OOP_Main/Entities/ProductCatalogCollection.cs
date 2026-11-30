@@ -17,6 +17,36 @@ namespace OOP_Main.Entities {
             _items[_count++] = product;
         }
 
+        public bool Remove(Product product) {
+            int index = IndexOf(product);
+            if (index >= 0) {
+                RemoveAt(index);
+                return true;
+            }
+            return false;
+        }
+
+        public void RemoveAt(int index) {
+            if (index < 0 || index >= _count) {
+                throw new ArgumentOutOfRangeException(nameof(index), "Індекс виходить за межі колекції.");
+            }
+
+            _count--;
+            if (index < _count) {
+                Array.Copy(_items, index + 1, _items, index, _count - index);
+            }
+            _items[_count] = null;
+        }
+
+        private int IndexOf(Product product) {
+            for (int i = 0; i < _count; i++) {
+                if (EqualityComparer<Product>.Default.Equals(_items[i], product)) {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
         public int Count => _count;
 
         public IEnumerator<Product> GetEnumerator() => new ProductEnumerator(_items, _count);

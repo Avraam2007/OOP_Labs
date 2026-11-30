@@ -92,7 +92,7 @@
     <Compile Include="Comparers\UserComparers.cs" />
     <Compile Include="Factories\ProductRestorer.cs" />
     <Compile Include="FileIO\BackupService.cs" />
-    <Compile Include="Data\BaseData.cs" />
+    <Compile Include="Data\DataRepository.cs" />
     <Compile Include="FileIO\BinaryEntities\BinaryProductStorage.cs" />
     <Compile Include="FileIO\BinaryEntities\BinaryUserStorage.cs" />
     <Compile Include="FileIO\BinaryStorage.cs" />
@@ -135,6 +135,7 @@
     <Compile Include="UI\DataManager.cs" />
     <Compile Include="UI\MainScreen.cs" />
     <Compile Include="FileIO\ReceiptGenerator.cs" />
+    <Compile Include="Utilities\AuthHelper.cs" />
     <Compile Include="Utilities\AutoSaveService.cs" />
     <Compile Include="UI\EntityEditorEngine.cs" />
     <Compile Include="Utilities\Enum.cs" />
@@ -157,6 +158,7 @@
     <Compile Include="Decorators\ProductDecorator.cs" />
     <Compile Include="Factories\ProductFactory.cs" />
     <Compile Include="Utilities\ParalellSearchService.cs" />
+    <Compile Include="Utilities\PriceTools.cs" />
     <Compile Include="Utilities\ProductHelpers.cs" />
     <Compile Include="Screens\ProductScreen.cs" />
     <Compile Include="Program.cs" />
@@ -166,12 +168,13 @@
     <Compile Include="Entities\Supplier.cs" />
     <Compile Include="Data\SupplierData.cs" />
     <Compile Include="Screens\SupplierScreen.cs" />
+    <Compile Include="Utilities\StringHelpers.cs" />
     <Compile Include="Utilities\Tools.cs" />
     <Compile Include="UI\UIHelper.cs" />
     <Compile Include="Entities\User.cs" />
     <Compile Include="Data\UserData.cs" />
     <Compile Include="Screens\UserScreen.cs" />
-    <Compile Include="Utilities\UserService.cs" />
+    <Compile Include="Utilities\PasswordService.cs" />
     <Compile Include="Utilities\ValidationTools.cs" />
   </ItemGroup>
   <ItemGroup>

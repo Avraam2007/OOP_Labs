@@ -100,7 +100,7 @@ namespace OOP_UnitTests.UI {
             _uiInterface.BootUpScreen();
 
             Assert.Contains("ECommerce", _testConsole.Output);
-            Assert.Contains("v0.26", _testConsole.Output);
+            Assert.Contains("v0.27", _testConsole.Output);
             Assert.Contains("Loading...", _testConsole.Output);
             Assert.IsTrue(_appData.CurrentUser.HasValue());
             Assert.AreEqual(0, _appData.CurrentUser.Value.Id);

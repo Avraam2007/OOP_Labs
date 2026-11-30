@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 namespace OOP_Main.Repositories {
-    public class UserData: BaseDataRepository<User, int> {
+    public class UserData: DataRepository<User, int> {
         public List<User> Users => Items;
 
         public UserData() : base("DataStorage/users.json") { }
@@ -16,7 +16,7 @@ namespace OOP_Main.Repositories {
             int newUserId = Users.Count > 0 ? Users.Max(u => u.Id) : 0;
             newUserId++;
 
-            User newUser = new User(newUserId, name, UserService.HashPassword(password), 0, isAdmin);
+            User newUser = new User(newUserId, name, PasswordService.HashPassword(password), 0, isAdmin);
 
             AddUser(newUser);
         }

@@ -49,7 +49,7 @@ namespace OOP_Main.Bundles {
 
         public override double CalculateShippingCost() {
             if (!Tools.ValidateArray(Items)) return 0;
-            return Tools.RoundPrice(Items.Sum(p => p.CalculateShippingCost()));
+            return PriceTools.RoundPrice(Items.Sum(p => p.CalculateShippingCost()));
         }
 
         public override string ToString() {

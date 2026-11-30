@@ -156,7 +156,7 @@ namespace OOP_UnitTests.Screens {
 
         [TestMethod]
         public void ChangePassword_EmptyCurrentUserOrWrongOldPassword_OutputsError() {
-            var user = new User(5, "Alice", UserService.HashPassword("OldPass123!"));
+            var user = new User(5, "Alice", PasswordService.HashPassword("OldPass123!"));
             _appData.CurrentUser = Optional.Of(user);
 
             _testConsole.Input.PushTextWithEnter("WrongOldPass!");
@@ -164,14 +164,14 @@ namespace OOP_UnitTests.Screens {
 
             string result = _userScreen.ChangePassword();
 
-            Assert.IsTrue(UserService.CheckPassword("OldPass123!", user));
+            Assert.IsTrue(PasswordService.CheckPassword("OldPass123!", user));
             Assert.Contains("Invalid password. Try again", _testConsole.Output);
             Assert.AreEqual("Back to menu", result);
         }
 
         [TestMethod]
         public void ChangePassword_GuestUser_RejectsPasswordChange() {
-            var guest = new User(0, "Guest", UserService.HashPassword("guest123"));
+            var guest = new User(0, "Guest", PasswordService.HashPassword("guest123"));
             _appData.CurrentUser = Optional.Of(guest);
 
             _testConsole.Input.PushTextWithEnter("guest123");
@@ -185,7 +185,7 @@ namespace OOP_UnitTests.Screens {
 
         [TestMethod]
         public void ChangePassword_NewPasswordConfirmationMismatch_OutputsErrorAndKeepsOldPassword() {
-            var user = new User(5, "Alice", UserService.HashPassword("OldPass123!"));
+            var user = new User(5, "Alice", PasswordService.HashPassword("OldPass123!"));
             _appData.CurrentUser = Optional.Of(user);
 
             _testConsole.Input.PushTextWithEnter("OldPass123!");
@@ -195,14 +195,14 @@ namespace OOP_UnitTests.Screens {
 
             string result = _userScreen.ChangePassword();
 
-            Assert.IsTrue(UserService.CheckPassword("OldPass123!", user));
+            Assert.IsTrue(PasswordService.CheckPassword("OldPass123!", user));
             Assert.Contains("Incorrect password. Try again", _testConsole.Output);
             Assert.AreEqual("Back to menu", result);
         }
 
         [TestMethod]
         public void ChangePassword_ValidCredentialsAndMatchingConfirmation_UpdatesHashAndSavesData() {
-            var user = new User(5, "Alice", UserService.HashPassword("OldPass123!"));
+            var user = new User(5, "Alice", PasswordService.HashPassword("OldPass123!"));
             _appData.Users.Add(user);
             _appData.CurrentUser = Optional.Of(user);
 
@@ -213,8 +213,8 @@ namespace OOP_UnitTests.Screens {
 
             string result = _userScreen.ChangePassword();
 
-            Assert.IsTrue(UserService.CheckPassword("BrandNewPass99!", user));
-            Assert.IsFalse(UserService.CheckPassword("OldPass123!", user));
+            Assert.IsTrue(PasswordService.CheckPassword("BrandNewPass99!", user));
+            Assert.IsFalse(PasswordService.CheckPassword("OldPass123!", user));
             Assert.Contains("Password was changed!", _testConsole.Output);
             Assert.IsTrue(File.Exists(Path.Combine("DataStorage", "users.json")));
             Assert.AreEqual("Back to menu", result);

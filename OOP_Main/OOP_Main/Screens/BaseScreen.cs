@@ -23,7 +23,7 @@ namespace OOP_Main.Screens {
             List<T> finalList = new List<T>(items);
 
             if (items is List<User> users) {
-                var filteredUsers = users.Where(user => !(CheckIfUserIsAdmin(user) || user.IsGuest())).ToList();
+                var filteredUsers = users.Where(user => !(AuthHelper.CheckIfUserIsAdmin(user) || user.IsGuest())).ToList();
                 finalList = filteredUsers as List<T> ?? new List<T>();
             }
 
@@ -39,7 +39,9 @@ namespace OOP_Main.Screens {
                     .AddChoices(finalList)
             );
 
-            EntityEditorEngine.EditEntity(entityChoice);
+            EntityEditorEngine entityEditor = new EntityEditorEngine();
+
+            entityEditor.EditEntity(entityChoice);
 
             Task.Run(() => _appData.SaveAllData()).GetAwaiter().GetResult();
 
@@ -56,7 +58,7 @@ namespace OOP_Main.Screens {
             List<T> finalList = new List<T>(items);
 
             if (items is List<User> users) {
-                var filteredUsers = users.Where(user => !(CheckIfUserIsAdmin(user) || user.IsGuest())).ToList();
+                var filteredUsers = users.Where(user => !(AuthHelper.CheckIfUserIsAdmin(user) || user.IsGuest())).ToList();
                 finalList = filteredUsers as List<T> ?? new List<T>();
             }
 
@@ -66,7 +68,7 @@ namespace OOP_Main.Screens {
             }
 
             var itemChoicesMap = finalList
-                .GroupBy(item => Markup.Escape(item.ToString()))
+                .GroupBy(item => EscapeMarkup(item.ToString()))
                 .ToDictionary(g => g.Key, g => g.First());
 
             var choices = itemChoicesMap.Keys.ToList();

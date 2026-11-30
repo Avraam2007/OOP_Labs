@@ -8,7 +8,7 @@ using System.Reflection;
 
 namespace OOP_Main.UI {
     public class EntityEditorEngine: UIHelper {
-        public static void EditEntity(object target) {
+        public void EditEntity(object target) {
             if (target == null) return;
 
             // 1. Якщо товар задекорований (наприклад, DiscountDecorator), даємо вибір
@@ -46,8 +46,8 @@ namespace OOP_Main.UI {
                     .UseConverter(x => {
                         var rawValue = x.Property.GetValue(target);
 
-                        string safeValue = Markup.Escape(rawValue?.ToString() ?? "null");
-                        string safeName = Markup.Escape(x.Attribute.DisplayName);
+                        string safeValue = EscapeMarkup(rawValue?.ToString() ?? "null");
+                        string safeName = EscapeMarkup(x.Attribute.DisplayName);
 
                         return $"{safeName} [yellow](current: {safeValue})[/]";
                     })

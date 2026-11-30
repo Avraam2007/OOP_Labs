@@ -1,4 +1,8 @@
-﻿using System.ComponentModel;
+﻿using OOP_Main.States;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Reflection;
 
 namespace OOP_Main.Utilities {
     public enum MenuOption {
@@ -24,5 +28,14 @@ namespace OOP_Main.Utilities {
         [Description("Sign up")] SignUp,
         [Description("Log in")] LogIn,
         [Description("Quit")] Quit
+    }
+
+    public static class MenuOptionExtensions {
+        public static string GetDescription(Enum value) {
+            FieldInfo fi = value.GetType().GetField(value.ToString());
+            if (fi == null) return value.ToString();
+            DescriptionAttribute[] attributes = (DescriptionAttribute[])fi.GetCustomAttributes(typeof(DescriptionAttribute), false);
+            return attributes.Length > 0 ? attributes[0].Description : value.ToString();
+        }
     }
 }

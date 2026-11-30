@@ -166,6 +166,92 @@ namespace OOP_UnitTests.Screens {
         }
 
         [TestMethod]
+        public void Create_AddAndRemoveProductFromOrder_RendersGroupedStateAndRestoresProduct() {
+            var buyer = new User(2, "OrderBuyer", "pass1234", startSum: 1000.0);
+            _appData.CurrentUser = Optional.Of(buyer);
+            _appData.Products.Add(new Cloth("CL-0001", "Shirt", 50.0, "Cotton", 1));
+            _appData.Products.Add(new ElectronicProduct("EL-0001", "Mouse", 30.0, 5, 5, 1));
+
+            // 1. Початкові категорії: ["Cloth", "ElectronicProduct", "Exit"]
+            // Обираємо "Cloth" (Enter) -> "Shirt" (Enter) -> кількість "2"
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+            _testConsole.Input.PushTextWithEnter("2");
+
+            // 2. Тепер у кошику 2x "Shirt". Доступна категорія: ["ElectronicProduct", "Remove product from order", "Exit"]
+            // Обираємо "Remove product from order" (1x DownArrow -> Enter)
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+
+            // 3. Меню видалення: ["Shirt", "Cancel"]
+            // Видаляємо "Shirt" (Enter) -> повертається до доступних товарів, категорія "Cloth" знову з'являється!
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+
+            // 4. Категорії тепер: ["Cloth", "ElectronicProduct", "Remove product from order" (немає, бо кошик порожній), "Exit"]
+            // Обираємо повернену категорію "Cloth" (Enter) -> "Shirt" (Enter) -> кількість "3"
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+            _testConsole.Input.PushTextWithEnter("3");
+
+            // 5. Категорії: ["ElectronicProduct", "Remove product from order", "Exit"]
+            // Виходимо з вибору товарів: 2x DownArrow -> Enter
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+
+            // 6. Підтверджуємо оплату ("y") та повертаємось у меню (Enter)
+            _testConsole.Input.PushTextWithEnter("y");
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+
+            string result = _orderScreen.Create();
+
+            // Перевіряємо відображення панелі зі згрупованим рядком "Товар * кількість"
+            Assert.Contains("* Shirt * 2", _testConsole.Output);
+            Assert.Contains("* Shirt * 3", _testConsole.Output);
+            Assert.Contains("Items count: 3", _testConsole.Output);
+
+            // Перевіряємо фінальний стан замовлення (3 сорочки по 50$ = 150$, залишок 850$)
+            Assert.AreEqual(850.0, buyer.Account.Sum, 0.001);
+            Assert.HasCount(1, _appData.Orders);
+            Assert.HasCount(3, _appData.Orders.First().Products);
+            Assert.AreEqual("Back to menu", result);
+        }
+
+        [TestMethod]
+        public void Create_CancelProductRemovalInOrder_KeepsProductAndCreatesOrder() {
+            var buyer = new User(2, "CancelTestBuyer", "pass1234", startSum: 500.0);
+            _appData.CurrentUser = Optional.Of(buyer);
+            _appData.Products.Add(new Cloth("CL-0001", "Jacket", 100.0, "Denim", 1));
+
+            // 1. Обираємо "Cloth" -> "Jacket" -> кількість "1"
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+            _testConsole.Input.PushTextWithEnter("1");
+
+            // 2. Категорії тепер порожні, є лише: ["Remove product from order", "Exit"]
+            // Відкриваємо меню видалення (Enter)
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+
+            // 3. Меню видалення: ["Jacket", "Cancel"] -> обираємо "Cancel" (DownArrow -> Enter)
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+
+            // 4. Повернулися до ["Remove product from order", "Exit"] -> обираємо "Exit" (DownArrow -> Enter)
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+
+            // 5. Підтверджуємо оплату ("y") та BackToMenuPrompt (Enter)
+            _testConsole.Input.PushTextWithEnter("y");
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+
+            string result = _orderScreen.Create();
+
+            Assert.HasCount(1, _appData.Orders);
+            Assert.AreEqual(400.0, buyer.Account.Sum, 0.001);
+            Assert.AreEqual("Back to menu", result);
+        }
+
+        [TestMethod]
         public void Create_ValidationPipelineFailsInsufficientFunds_OutputsValidationError() {
             var poorBuyer = new User(2, "PoorBuyer", "pass1234", startSum: 10.0);
             _appData.CurrentUser = Optional.Of(poorBuyer);
@@ -174,6 +260,7 @@ namespace OOP_UnitTests.Screens {
             _testConsole.Input.PushKey(ConsoleKey.Enter);
             _testConsole.Input.PushKey(ConsoleKey.Enter);
             _testConsole.Input.PushTextWithEnter("1");
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
             _testConsole.Input.PushKey(ConsoleKey.Enter);
             _testConsole.Input.PushKey(ConsoleKey.Enter);
 
@@ -193,6 +280,7 @@ namespace OOP_UnitTests.Screens {
             _testConsole.Input.PushKey(ConsoleKey.Enter);
             _testConsole.Input.PushKey(ConsoleKey.Enter);
             _testConsole.Input.PushTextWithEnter("3");
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
             _testConsole.Input.PushKey(ConsoleKey.Enter);
             _testConsole.Input.PushKey(ConsoleKey.Enter);
 
@@ -212,6 +300,7 @@ namespace OOP_UnitTests.Screens {
             _testConsole.Input.PushKey(ConsoleKey.Enter);
             _testConsole.Input.PushKey(ConsoleKey.Enter);
             _testConsole.Input.PushTextWithEnter("2");
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
             _testConsole.Input.PushKey(ConsoleKey.Enter);
             _testConsole.Input.PushTextWithEnter("n");
             _testConsole.Input.PushKey(ConsoleKey.Enter);
@@ -233,7 +322,10 @@ namespace OOP_UnitTests.Screens {
             _testConsole.Input.PushKey(ConsoleKey.Enter);
             _testConsole.Input.PushTextWithEnter("2");
 
+
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
             _testConsole.Input.PushKey(ConsoleKey.Enter);
+            
             _testConsole.Input.PushTextWithEnter("y");
             _testConsole.Input.PushKey(ConsoleKey.DownArrow);
             _testConsole.Input.PushKey(ConsoleKey.Enter);

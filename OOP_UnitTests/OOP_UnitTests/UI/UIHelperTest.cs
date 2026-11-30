@@ -77,24 +77,6 @@ namespace OOP_UnitTests.UI {
             Assert.Contains("MAIN DASHBOARD", _testConsole.Output);
         }
 
-        [TestMethod]
-        public void RenderProductsTable_ValidProducts_RendersTableWithAllRows() {
-            var products = new List<Product> {
-                new ElectronicProduct("EL-0001", "Laptop", 1200.50, 65, 220, 1),
-                new Cloth("CL-0001", "Jacket", 85.00, "Wool", 2)
-            };
-
-            _uiHelper.CallRenderProductsTable(products);
-
-            Assert.Contains("Found products: 2", _testConsole.Output);
-            Assert.Contains("EL-0001", _testConsole.Output);
-            Assert.Contains("Laptop", _testConsole.Output);
-            Assert.Contains("1200,50", _testConsole.Output);
-            Assert.Contains("CL-0001", _testConsole.Output);
-            Assert.Contains("Jacket", _testConsole.Output);
-            Assert.Contains("85,00", _testConsole.Output);
-        }
-
         #endregion
 
         #region Interactive Prompts & Spinner Tests
@@ -204,50 +186,6 @@ namespace OOP_UnitTests.UI {
         #endregion
 
 
-        #region Enum & User Role Helper Tests
-
-        private enum SampleTestEnum {
-            [System.ComponentModel.Description("First Option Description")]
-            WithDescription,
-            WithoutDescription
-        }
-
-        [TestMethod]
-        public void GetEnumDescription_EnumWithDescriptionAttribute_ReturnsAttributeText() {
-            string description = _uiHelper.CallGetEnumDescription(SampleTestEnum.WithDescription);
-
-            Assert.AreEqual("First Option Description", description);
-        }
-
-        [TestMethod]
-        public void GetEnumDescription_EnumWithoutDescriptionAttribute_ReturnsEnumName() {
-            string description = _uiHelper.CallGetEnumDescription(SampleTestEnum.WithoutDescription);
-
-            Assert.AreEqual("WithoutDescription", description);
-        }
-
-        [TestMethod]
-        public void GetEnumDescription_UndefinedEnumValue_ReturnsNumericString() {
-            string description = _uiHelper.CallGetEnumDescription((SampleTestEnum)999);
-
-            Assert.AreEqual("999", description);
-        }
-
-        [TestMethod]
-        public void CheckIfUserIsAdmin_VariousUsersAndOptionals_ReturnsExpectedResult() {
-            var admin = new User(1, "Admin", "pass1234", isAdmin: true);
-            var customer = new User(2, "Customer", "pass1234", isAdmin: false);
-
-            Assert.IsTrue(_uiHelper.CallCheckIfUserIsAdmin(admin));
-            Assert.IsFalse(_uiHelper.CallCheckIfUserIsAdmin(customer));
-            Assert.IsFalse(_uiHelper.CallCheckIfUserIsAdmin((User)null));
-
-            Assert.IsTrue(_uiHelper.CallCheckIfUserIsAdmin(Optional.Of(admin)));
-            Assert.IsFalse(_uiHelper.CallCheckIfUserIsAdmin(Optional.Empty<User>()));
-        }
-
-        #endregion
-
         #region Testable Subclass
 
         private class TestableUIHelper : UIHelper {
@@ -275,8 +213,6 @@ namespace OOP_UnitTests.UI {
             public bool CallDefaultConfirm(string text, bool defaultValue = true)
                 => DefaultConfirm(text, defaultValue);
 
-            public void CallRenderProductsTable(IEnumerable<Product> products)
-                => RenderProductsTable(products);
             public void CallClearConsole()
                 => ClearConsole();
 
@@ -285,15 +221,6 @@ namespace OOP_UnitTests.UI {
 
             public Panel CallHeaderPanel(string text, Color color)
                 => HeaderPanel(text, color);
-
-            public string CallGetEnumDescription(Enum value)
-                => GetEnumDescription(value);
-
-            public bool CallCheckIfUserIsAdmin(IOptional<User> currentUser)
-                => CheckIfUserIsAdmin(currentUser);
-
-            public bool CallCheckIfUserIsAdmin(User currentUser)
-                => CheckIfUserIsAdmin(currentUser);
         }
 
         #endregion

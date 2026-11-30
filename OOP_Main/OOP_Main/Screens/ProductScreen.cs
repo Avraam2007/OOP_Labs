@@ -10,6 +10,7 @@ using Spectre.Console;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using static OOP_Main.Utilities.Exceptions;
 
 namespace OOP_Main.Screens {
@@ -41,21 +42,56 @@ namespace OOP_Main.Screens {
             return ShowListScreen("Products", productsToSort);
         }
 
-        private void AddingProduct(Product newProduct, string supplierChoice, bool isDiscount, bool isExtendedWarranty) {
-            Product changedProduct = newProduct;
-            if (isDiscount) {
-                changedProduct = new DiscountDecorator(newProduct, discountPercent: 20);
+        #region Bundle Creation
+
+        private void RenderCurrentBundleState(ProductBundle targetBundle) {
+            if (targetBundle.Items.Count == 0) {
+                DefaultMarkupOutput("[grey]Current bundle is empty (0 items).[/]\n");
+                return;
             }
-            if (isExtendedWarranty) {
-                changedProduct = new ExtendedWarrantyDecorator(newProduct, years: 1);
+
+            var itemsList = string.Join("\n", targetBundle.Items.Select(item => $"* {item.Name} ([green]{PriceTools.GetCurrencyOutput(item.Price)}[/])"));
+            double rawTotal = targetBundle.Items.Sum(item => item.Price);
+
+            StringBuilder panelContent = new StringBuilder();
+
+            panelContent.Append($"{itemsList}\n\n");
+            panelContent.Append($"[bold]Items count:[/] {targetBundle.Items.Count}\n");
+            panelContent.Append($"[bold]Raw total:[/] {PriceTools.GetCurrencyOutput(rawTotal)}\n");
+            panelContent.Append($"[bold green]Bundle price (-{targetBundle.BundleDiscountPercent}%):[/] [green]{PriceTools.GetCurrencyOutput(targetBundle.Price)}[/]");
+
+            var panel = new Panel(new Markup(panelContent.ToString())) {
+                Header = new PanelHeader($"[blue] {targetBundle.Name} [/]").Centered(),
+                Border = BoxBorder.DashedWide,
+                BorderStyle = new Style(Color.Blue)
+            };
+
+            AnsiConsole.Write(panel);
+            AnsiConsole.WriteLine();
+        }
+
+        private void RemoveProductFromBundle(ProductBundle targetBundle, List<string> availableProductNames) {
+            ShowHeader("Removing product from bundle");
+
+            const string cancelOption = "Cancel";
+            var bundleItemNames = targetBundle.Items.Select(p => p.Name).ToList();
+            bundleItemNames.Add(cancelOption);
+
+            var removePrompt = new SelectionPrompt<string>()
+                .Title("Select [bold green]product[/] to remove from bundle")
+                .PageSize(15)
+                .AddChoices(bundleItemNames);
+
+            var itemToRemoveName = AnsiConsole.Prompt(removePrompt);
+
+            if (itemToRemoveName == cancelOption) {
+                return;
             }
-            try {
-                _appData.AddProduct(changedProduct);
-                _appData.GetSupplierByName(supplierChoice).Value.AddProductToCatalog(changedProduct);
-                DefaultSuccessOutput($"New product is created! You can check it on \"{GetEnumDescription(MenuOption.ShowProducts)}\" screen.");
-            }
-            catch (ArgumentException ex) {
-                DefaultErrorOutput(ex.Message);
+
+            var productToRemove = targetBundle.Items.FirstOrDefault(p => p.Name == itemToRemoveName);
+            if (productToRemove != null) {
+                targetBundle.RemoveProduct(productToRemove);
+                availableProductNames.Add(productToRemove.Name);
             }
         }
 
@@ -71,22 +107,39 @@ namespace OOP_Main.Screens {
             }
 
             const string exitOption = "Exit";
+            const string removeOption = "Remove product from bundle";
 
             var productNames = _appData.Products.Select(p => p.Name).ToList();
-
-            productNames.Add(exitOption);
 
             bool isChosenExit = false;
 
             while (!isChosenExit) {
+                var choices = new List<string>(productNames);
+
+                if (targetBundle.Items.Count > 0) {
+                    choices.Add(removeOption);
+
+                    RenderCurrentBundleState(targetBundle);
+                }
+
+                choices.Add(exitOption);
+
                 var prompt = new SelectionPrompt<string>()
                     .Title("Select [green]product[/] to add into bundle")
                     .PageSize(15)
-                    .AddChoices(productNames);
+                    .WrapAround()
+                    .AddChoices(choices);
+                
                 var productChoice = AnsiConsole.Prompt(prompt);
 
                 if (productChoice == exitOption) {
                     isChosenExit = true;
+                    continue;
+                }
+
+                if (productChoice == removeOption) {
+                    RemoveProductFromBundle(targetBundle, productNames);
+                    ShowHeader("Filling bundle");
                     continue;
                 }
 
@@ -102,6 +155,26 @@ namespace OOP_Main.Screens {
             }
 
             return targetBundle.Items.Count > 0 ? targetBundle : null;
+        }
+
+        #endregion
+
+        private void AddingProduct(Product newProduct, string supplierChoice, bool isDiscount, bool isExtendedWarranty) {
+            Product changedProduct = newProduct;
+            if (isDiscount) {
+                changedProduct = new DiscountDecorator(newProduct, discountPercent: 20);
+            }
+            if (isExtendedWarranty) {
+                changedProduct = new ExtendedWarrantyDecorator(newProduct, years: 1);
+            }
+            try {
+                _appData.AddProduct(changedProduct);
+                _appData.GetSupplierByName(supplierChoice).Value.AddProductToCatalog(changedProduct);
+                DefaultSuccessOutput($"New product is created! You can check it on \"{MenuOptionExtensions.GetDescription(MenuOption.ShowProducts)}\" screen.");
+            }
+            catch (ArgumentException ex) {
+                DefaultErrorOutput(ex.Message);
+            }
         }
 
         public string Create() {
@@ -189,6 +262,11 @@ namespace OOP_Main.Screens {
                     try {
                         newBundle = this.FillBundle(newBundle);
 
+                        if (newBundle == null) {
+                            DefaultErrorOutput("This bundle was empty. The product wasn't created");
+                            break;
+                        }
+
                         AddingProduct(newBundle, supplierChoice, discountChoice, warrantyChoice);
                     }
                     catch(ECommerceException ex) {
@@ -224,6 +302,31 @@ namespace OOP_Main.Screens {
         );
 
         public string Edit() => this.EditObjectScreen(_appData.Products);
+
+        private void RenderProductsTable(IEnumerable<Product> products) {
+            DefaultMarkupOutput($"[green]Found products: {products.Count()}[/]");
+            var table = new Table().Border(TableBorder.Rounded).BorderColor(Color.Blue);
+            table.AddColumn("Article");
+            table.AddColumn("Name");
+            table.AddColumn("Category");
+            table.AddColumn("Price ($)");
+
+            foreach (var prod in products) {
+                table.AddRow(
+                    prod.Article,
+                    prod.Name,
+                    prod.Category ?? "N/A",
+                    prod.Price.ToString("F2")
+                );
+            }
+
+            table.Columns[0].Header = new Text("Article", new Style(foreground: Color.Yellow));
+            table.Columns[1].Header = new Text("Name", new Style(foreground: Color.Yellow));
+            table.Columns[2].Header = new Text("Category", new Style(foreground: Color.Yellow));
+            table.Columns[3].Header = new Text("Price ($)", new Style(foreground: Color.Yellow));
+
+            AnsiConsole.Write(table);
+        }
 
         public string Search() {
             ShowHeader("Search product");

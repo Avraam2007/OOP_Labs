@@ -9,7 +9,7 @@ namespace OOP_Main.Repositories {
     public interface IIdentifiable<TId> {
         TId Id { get; }
     }
-    public abstract class BaseDataRepository<T, TId> : IBridgeJSON 
+    public abstract class DataRepository<T, TId> : IBridgeJSON 
         where T: class, IIdentifiable<TId>
         where TId: IEquatable<TId> 
         {
@@ -18,7 +18,7 @@ namespace OOP_Main.Repositories {
 
         private readonly IStorage<List<T>> _storage;
 
-        protected BaseDataRepository(string filePath, IStorage<List<T>> storage = null) {
+        protected DataRepository(string filePath, IStorage<List<T>> storage = null) {
             FilePath = filePath;
             _storage = storage ?? new JsonStorage<List<T>>();
         }

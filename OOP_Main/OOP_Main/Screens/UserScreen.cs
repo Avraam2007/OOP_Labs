@@ -76,7 +76,7 @@ namespace OOP_Main.Screens {
 
             IOptional<User> currentUser = _appData.CurrentUser;
 
-            if (currentUser.IsEmpty() || !UserService.CheckPassword(oldPassword, currentUser.Value) || currentUser.Value.IsGuest()) {
+            if (currentUser.IsEmpty() || !PasswordService.CheckPassword(oldPassword, currentUser.Value) || currentUser.Value.IsGuest()) {
                 DefaultErrorOutput($"Invalid password. Try again");
                 return BackToMenuPrompt();
             }
@@ -87,7 +87,7 @@ namespace OOP_Main.Screens {
 
             if (confirmPassword == newPassword) {
                 try {
-                    _appData.CurrentUser.Value.UpdatePassword(UserService.HashPassword(newPassword));
+                    _appData.CurrentUser.Value.UpdatePassword(PasswordService.HashPassword(newPassword));
                     Task.Run(() => _appData.SaveAllData()).GetAwaiter().GetResult();
 
                     DefaultSuccessOutput("Password was changed!");

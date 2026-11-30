@@ -17,7 +17,7 @@ namespace OOP_Main.Screens {
 
             IOptional<User> foundUser = _appData.GetUserByUsername(username);
 
-            if (foundUser.IsEmpty() || !UserService.CheckPassword(password, foundUser.Value) || foundUser.Value.IsGuest()) {
+            if (foundUser.IsEmpty() || !PasswordService.CheckPassword(password, foundUser.Value) || foundUser.Value.IsGuest()) {
                 DefaultErrorOutput($"Invalid username or password. Try again");
 
             }
@@ -38,7 +38,7 @@ namespace OOP_Main.Screens {
             if (_appData.GetUserByUsername(username).HasValue()) {
                 DefaultErrorOutput($"Sorry, this user was created earlier. You can log in to this account instead");
                 return BackToMenuPrompt(
-                    GetEnumDescription(MenuOption.LogIn)
+                    MenuOptionExtensions.GetDescription(MenuOption.LogIn)
                 );
             }
 

@@ -54,26 +54,18 @@ namespace OOP_Main.UI {
 
         public void RunLoginFlow() {
             RunScreenFlow(_authScreen.LoginScreen);
-            //string nextAction = _authScreen.LoginScreen();
-            //HandleNavigation(nextAction);
         }
 
         public void RunSignUpFlow() {
             RunScreenFlow(_authScreen.Create);
-            //string nextAction = _authScreen.Create();
-            //HandleNavigation(nextAction);
         }
 
         public void RunTopUpFlow() {
             RunScreenFlow(_userScreen.TopUpBalance);
-            //string nextAction = _userScreen.TopUpBalance();
-            //HandleNavigation(nextAction);
         }
 
         public void RunChangePasswordFlow() {
             RunScreenFlow(_userScreen.ChangePassword);
-            //string nextAction = _userScreen.ChangePassword();
-            //HandleNavigation(nextAction);
         }
 
         #endregion
@@ -81,7 +73,7 @@ namespace OOP_Main.UI {
         #region Booting up and down
         public void BootUpScreen() {
             // Styled text with markup
-            DefaultMarkupOutput("[bold blue]ECommerce[/] [green]v0.26[/]");
+            DefaultMarkupOutput("[bold blue]ECommerce[/] [green]v0.27[/]");
 
             // Status spinner for work
             StatusSpinner("Loading...", OnStart);
@@ -141,14 +133,14 @@ namespace OOP_Main.UI {
                 Logger.Log($"The access is forbidden", Logger.LogLevels.Warn, AppData.CurrentUser.Value.Username);
                 DefaultErrorOutput("The access is forbidden");
                 return BackToMenuPrompt(
-                    GetEnumDescription(MenuOption.SignUp)
+                    MenuOptionExtensions.GetDescription(MenuOption.SignUp)
                 );
             }
             return _orderScreen.Create();
         }
 
         private string CheckAdminAccessToPage(Func<string> GoToPage) {
-            if (CheckIfUserIsAdmin(AppData.CurrentUser)) {
+            if (AuthHelper.CheckIfUserIsAdmin(AppData.CurrentUser)) {
                 return GoToPage();
             }
             else {
@@ -167,7 +159,7 @@ namespace OOP_Main.UI {
                 "Welcome to [green]ECommerce[/]",
                 menuList,
                 AppData.CurrentUser.Value,
-                option => GetEnumDescription(option)
+                option => MenuOptionExtensions.GetDescription(option)
             );
         }
 
@@ -220,7 +212,7 @@ namespace OOP_Main.UI {
             MenuOption choice;
 
 
-            if (CheckIfUserIsAdmin(AppData.CurrentUser)) {
+            if (AuthHelper.CheckIfUserIsAdmin(AppData.CurrentUser)) {
                 choice = MainMenuList(adminMenuList);
             }
             else if (!AppData.CurrentUser.Value.IsGuest()) {

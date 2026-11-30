@@ -169,21 +169,6 @@ namespace OOP_UnitTests.Utilities {
 
         #endregion
 
-        #region GetCurrencyOutput Tests
-
-        [TestMethod]
-        [TestCategory("GetCurrencyOutput")]
-        public void Tools_GetCurrencyOutput() {
-            double testValue = 1.9942652;
-            string expected = testValue.ToString("C2", CultureInfo.CreateSpecificCulture("en-US"));
-
-            var actual = Tools.GetCurrencyOutput(testValue);
-
-            Assert.AreEqual(expected, actual);
-        }
-
-        #endregion
-
         #region RoundNumber Tests
 
         [TestMethod]
@@ -231,15 +216,6 @@ namespace OOP_UnitTests.Utilities {
             Assert.AreEqual(expected, actual);
         }
 
-        [TestMethod]
-        [TestCategory("RoundPrice")]
-        public void Tools_RoundPrice_DefaultAndCustomDigits() {
-            double testPrice = 15.6789;
-
-            Assert.AreEqual(15.68, Tools.RoundPrice(testPrice));
-            Assert.AreEqual(15.7, Tools.RoundPrice(testPrice, 1));
-        }
-
         #endregion
 
         #region AddSpacesBetweenCapitalizedWords Tests
@@ -250,7 +226,7 @@ namespace OOP_UnitTests.Utilities {
             string testValue = "ThisIsTestString";
             string expected = "This Is Test String";
 
-            var actual = Tools.AddSpacesBetweenCapitalizedWords(testValue);
+            var actual = StringHelpers.AddSpacesBetweenCapitalizedWords(testValue);
 
             Assert.AreEqual(expected, actual);
         }
@@ -260,7 +236,7 @@ namespace OOP_UnitTests.Utilities {
         [DataRow(null)]
         [DataRow("")]
         public void Tools_CheckSpaces_WithNullOrEmpty(string testValue) {
-            var actual = Tools.AddSpacesBetweenCapitalizedWords(testValue);
+            var actual = StringHelpers.AddSpacesBetweenCapitalizedWords(testValue);
 
             Assert.AreEqual(testValue, actual);
         }

@@ -2,6 +2,7 @@
 using OOP_Main.Attributes;
 using OOP_Main.Decorators;
 using OOP_Main.Entities;
+using OOP_Main.Repositories;
 using OOP_Main.States;
 using OOP_Main.UI;
 using Spectre.Console;
@@ -13,6 +14,8 @@ namespace OOP_UnitTests.UI {
     public class EntityEditorEngineTests {
         private IAnsiConsole _originalConsole;
         private TestConsole _testConsole;
+        private EntityEditorEngine _entityEditor;
+
 
         [TestInitialize]
         public void Setup() {
@@ -21,18 +24,20 @@ namespace OOP_UnitTests.UI {
             _testConsole.Profile.Capabilities.Interactive = true;
             _testConsole.Profile.Width = 200;
             AnsiConsole.Console = _testConsole;
+            _entityEditor = new EntityEditorEngine();
         }
 
         [TestCleanup]
         public void Cleanup() {
             AnsiConsole.Console = _originalConsole;
+            _entityEditor = null;
         }
 
         #region Guard & Non-Editable Object Tests
 
         [TestMethod]
         public void EditEntity_NullTarget_ReturnsImmediatelyWithoutOutput() {
-            EntityEditorEngine.EditEntity(null);
+            _entityEditor.EditEntity(null);
 
             Assert.AreEqual(string.Empty, _testConsole.Output);
         }
@@ -41,7 +46,7 @@ namespace OOP_UnitTests.UI {
         public void EditEntity_ObjectWithoutEditableAttributes_OutputsErrorMessage() {
             var plainObject = new NonEditableDummy { Id = 1, Title = "Static" };
 
-            EntityEditorEngine.EditEntity(plainObject);
+            _entityEditor.EditEntity(plainObject);
 
             Assert.Contains("This object has no editable fields.", _testConsole.Output);
         }
@@ -58,7 +63,7 @@ namespace OOP_UnitTests.UI {
             _testConsole.Input.PushKey(ConsoleKey.Enter);
             _testConsole.Input.PushTextWithEnter("NewName");
 
-            EntityEditorEngine.EditEntity(dummy);
+            _entityEditor.EditEntity(dummy);
 
             Assert.AreEqual("NewName", dummy.StringField);
             Assert.Contains("Field is successfully updated!", _testConsole.Output);
@@ -73,7 +78,7 @@ namespace OOP_UnitTests.UI {
             _testConsole.Input.PushKey(ConsoleKey.Enter);
             _testConsole.Input.PushTextWithEnter("99.75");
 
-            EntityEditorEngine.EditEntity(dummy);
+            _entityEditor.EditEntity(dummy);
 
             Assert.AreEqual(99.75, dummy.DoubleField, 0.001);
             Assert.Contains("Field is successfully updated!", _testConsole.Output);
@@ -89,7 +94,7 @@ namespace OOP_UnitTests.UI {
             _testConsole.Input.PushKey(ConsoleKey.Enter);
             _testConsole.Input.PushTextWithEnter("42");
 
-            EntityEditorEngine.EditEntity(dummy);
+            _entityEditor.EditEntity(dummy);
 
             Assert.AreEqual(42, dummy.IntField);
             Assert.Contains("Field is successfully updated!", _testConsole.Output);
@@ -106,7 +111,7 @@ namespace OOP_UnitTests.UI {
             _testConsole.Input.PushKey(ConsoleKey.Enter);
             _testConsole.Input.PushTextWithEnter("n");
 
-            EntityEditorEngine.EditEntity(dummy);
+            _entityEditor.EditEntity(dummy);
 
             Assert.IsFalse(dummy.BoolField);
             Assert.Contains("Field is successfully updated!", _testConsole.Output);
@@ -125,7 +130,7 @@ namespace OOP_UnitTests.UI {
             _testConsole.Input.PushKey(ConsoleKey.DownArrow);
             _testConsole.Input.PushKey(ConsoleKey.Enter);
 
-            EntityEditorEngine.EditEntity(dummy);
+            _entityEditor.EditEntity(dummy);
 
             Assert.AreEqual(OrderStatus.Paid, dummy.StatusField);
             Assert.Contains("Field is successfully updated!", _testConsole.Output);
@@ -147,7 +152,7 @@ namespace OOP_UnitTests.UI {
             _testConsole.Input.PushKey(ConsoleKey.Enter);
             _testConsole.Input.PushTextWithEnter("25");
 
-            EntityEditorEngine.EditEntity(decorator);
+            _entityEditor.EditEntity(decorator);
 
             Assert.AreEqual(25.0, decorator.DiscountPercent, 0.001);
             Assert.AreEqual("Jacket", baseCloth.Name);
@@ -166,7 +171,7 @@ namespace OOP_UnitTests.UI {
             _testConsole.Input.PushKey(ConsoleKey.Enter);
             _testConsole.Input.PushTextWithEnter("UpdatedValue");
 
-            EntityEditorEngine.EditEntity(decorator);
+            _entityEditor.EditEntity(decorator);
 
             Assert.AreEqual(10.0, decorator.DiscountPercent, 0.001);
             Assert.Contains("Field is successfully updated!", _testConsole.Output);
@@ -183,7 +188,7 @@ namespace OOP_UnitTests.UI {
             _testConsole.Input.PushKey(ConsoleKey.Enter);
             _testConsole.Input.PushTextWithEnter("-20");
 
-            EntityEditorEngine.EditEntity(dummy);
+            _entityEditor.EditEntity(dummy);
 
             Assert.AreEqual(50.0, dummy.PositivePrice, 0.001);
             Assert.Contains("Validation error: Price cannot be negative.", _testConsole.Output);

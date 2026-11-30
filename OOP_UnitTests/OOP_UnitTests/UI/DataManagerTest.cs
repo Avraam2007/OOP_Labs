@@ -78,7 +78,8 @@ namespace OOP_UnitTests.UI {
             await RunAsyncVoid(() => DataManager.UploadFilesFrom(targetData));
 
             Assert.Contains("Missing data files detected! Restoring from archive...", _testConsole.Output);
-            Assert.Contains("Data is restored successfully: backup_valid.zip", _testConsole.Output);
+            Assert.Contains("Data is restored successfully:", _testConsole.Output);
+            Assert.Contains("backup_valid.zip", _testConsole.Output);
             Assert.IsTrue(File.Exists(Path.Combine("DataStorage", "users.json")));
             Assert.IsTrue(File.Exists(Path.Combine("DataStorage", "products.json")));
             Assert.IsTrue(File.Exists(Path.Combine("DataStorage", "orders.json")));

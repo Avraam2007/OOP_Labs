@@ -4,9 +4,11 @@ using OOP_Main.Decorators;
 using OOP_Main.Entities;
 using OOP_Main.Repositories;
 using OOP_Main.Screens;
+using OOP_Main.UI;
 using Spectre.Console;
 using Spectre.Console.Testing;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
@@ -46,6 +48,28 @@ namespace OOP_UnitTests.Screens {
                 Directory.Delete(_tempWorkingDir, recursive: true);
             }
         }
+
+        //#region Product Table Tests
+
+        //[TestMethod]
+        //public void RenderProductsTable_ValidProducts_RendersTableWithAllRows() {
+        //    var products = new List<Product> {
+        //        new ElectronicProduct("EL-0001", "Laptop", 1200.50, 65, 220, 1),
+        //        new Cloth("CL-0001", "Jacket", 85.00, "Wool", 2)
+        //    };
+
+        //    _productScreen.RenderProductsTable(products);
+
+        //    Assert.Contains("Found products: 2", _testConsole.Output);
+        //    Assert.Contains("EL-0001", _testConsole.Output);
+        //    Assert.Contains("Laptop", _testConsole.Output);
+        //    Assert.Contains("1200,50", _testConsole.Output);
+        //    Assert.Contains("CL-0001", _testConsole.Output);
+        //    Assert.Contains("Jacket", _testConsole.Output);
+        //    Assert.Contains("85,00", _testConsole.Output);
+        //}
+
+        //#endregion
 
         #region Show & Sorting Tests
 
@@ -185,6 +209,167 @@ namespace OOP_UnitTests.Screens {
         }
 
         [TestMethod]
+        public void Create_BundleAddAndRemoveProduct_RestoresProductToAvailableListAndReaddsIt() {
+            var supplier = new Supplier(3, "BundleSupply", "b@supply.com", "+380931112233", 4.0);
+            _appData.Suppliers.Add(supplier);
+            _appData.Products.Add(new Cloth("CL-0001", "Mousepad", 20.0, "Rubber", 3));
+            _appData.Products.Add(new ElectronicProduct("EL-0001", "Mouse", 50.0, 5, 5, 3));
+
+            // Обираємо категорію "Bundle" (4x DownArrow -> Enter)
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+
+            _testConsole.Input.PushTextWithEnter("Gamer Pack");  // Назва набору
+            _testConsole.Input.PushTextWithEnter("100");         // Ціна
+            _testConsole.Input.PushTextWithEnter("n");           // Без знижки декоратора
+            _testConsole.Input.PushTextWithEnter("n");           // Без гарантії
+            _testConsole.Input.PushKey(ConsoleKey.Enter);        // Постачальник "BundleSupply"
+            _testConsole.Input.PushTextWithEnter("10");          // Знижка набору 10%
+
+            // --- Взаємодія всередині FillBundle ---
+            // 1. Початковий список: ["Mousepad", "Mouse", "Exit"]
+            // Обираємо "Mousepad" (Enter) -> додається у збірку.
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+
+            // 2. Список тепер: ["Mouse", "Remove product from bundle", "Exit"]
+            // Опускаємось на "Remove product from bundle" (DownArrow -> Enter)
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+
+            // 3. Меню видалення: ["Mousepad", "Cancel"]
+            // Видаляємо "Mousepad" (Enter) -> повертається у кінець доступних товарів
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+
+            // 4. Повернулися в головне меню FillBundle. Список: ["Mouse", "Mousepad", "Exit"]
+            // Перевіряємо, що "Mousepad" знову доступний: опускаємось на нього (DownArrow -> Enter)
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+
+            // 5. Список тепер: ["Mouse", "Remove product from bundle", "Exit"]
+            // Виходимо з FillBundle: 2x DownArrow -> Enter
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+
+            _testConsole.Input.PushKey(ConsoleKey.Enter);        // BackToMenuPrompt
+
+            string result = _productScreen.Create();
+
+            Assert.HasCount(3, _appData.Products); // 2 початкові товари + 1 створений бандл
+            var createdBundle = _appData.Products.OfType<ProductBundle>().FirstOrDefault();
+            Assert.IsNotNull(createdBundle);
+            Assert.HasCount(1, createdBundle.Items);
+            Assert.AreEqual("Mousepad", createdBundle.Items.First().Name);
+            Assert.AreEqual("Back to menu", result);
+        }
+
+        [TestMethod]
+        public void Create_BundleAddAndRemoveProduct_ThrowErrorAndNotAddNewBundle() {
+            var supplier = new Supplier(3, "BundleSupply", "b@supply.com", "+380931112233", 4.0);
+            _appData.Suppliers.Add(supplier);
+            _appData.Products.Add(new Cloth("CL-0001", "Mousepad", 20.0, "Rubber", 3));
+            _appData.Products.Add(new ElectronicProduct("EL-0001", "Mouse", 50.0, 5, 5, 3));
+
+            // Обираємо категорію "Bundle" (4x DownArrow -> Enter)
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+
+            _testConsole.Input.PushTextWithEnter("Gamer Pack");  // Назва набору
+            _testConsole.Input.PushTextWithEnter("100");         // Ціна
+            _testConsole.Input.PushTextWithEnter("n");           // Без знижки декоратора
+            _testConsole.Input.PushTextWithEnter("n");           // Без гарантії
+            _testConsole.Input.PushKey(ConsoleKey.Enter);        // Постачальник "BundleSupply"
+            _testConsole.Input.PushTextWithEnter("10");          // Знижка набору 10%
+
+            // --- Взаємодія всередині FillBundle ---
+            // 1. Початковий список: ["Mousepad", "Mouse", "Exit"]
+            // Обираємо "Mousepad" (Enter) -> додається у збірку.
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+
+            // 2. Список тепер: ["Mouse", "Remove product from bundle", "Exit"]
+            // Опускаємось на "Remove product from bundle" (DownArrow -> Enter)
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+
+            // 3. Меню видалення: ["Mousepad", "Cancel"]
+            // Видаляємо "Mousepad" (Enter) -> повертається у кінець доступних товарів
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+
+            // 4. Повернулися в головне меню FillBundle. Список: ["Mouse", "Mousepad", "Exit"]
+            // Виходимо з FillBundle: 2x DownArrow -> Enter
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+
+            _testConsole.Input.PushKey(ConsoleKey.Enter);        // BackToMenuPrompt
+
+            string result = _productScreen.Create();
+
+            Console.WriteLine(result);
+
+            Assert.HasCount(2, _appData.Products); // 2 початкові товари без бандла
+            Assert.Contains("This bundle was empty. The product wasn't created", _testConsole.Output);
+            Assert.AreEqual("Back to menu", result);
+        }
+
+        [TestMethod]
+        public void Create_BundleRenderStateAndCancelRemoval_DisplaysSummaryPanelAndKeepsItem() {
+            var supplier = new Supplier(3, "BundleSupply", "b@supply.com", "+380931112233", 4.0);
+            _appData.Suppliers.Add(supplier);
+            _appData.Products.Add(new Cloth("CL-0001", "Mousepad", 20.0, "Rubber", 3));
+
+            // Обираємо категорію "Bundle" (4x DownArrow -> Enter)
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+
+            _testConsole.Input.PushTextWithEnter("Pro Pack");    // Назва набору
+            _testConsole.Input.PushTextWithEnter("100");         // Ціна
+            _testConsole.Input.PushTextWithEnter("n");           // Без знижки декоратора
+            _testConsole.Input.PushTextWithEnter("n");           // Без гарантії
+            _testConsole.Input.PushKey(ConsoleKey.Enter);        // Постачальник
+            _testConsole.Input.PushTextWithEnter("10");          // Знижка набору 10%
+
+            // 1. Обираємо "Mousepad" (Enter) -> з'являється панель стану збірки
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+
+            // 2. Список тепер: ["Remove product from bundle", "Exit"] -> обираємо "Remove..." (Enter)
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+
+            // 3. Меню видалення: ["Mousepad", "Cancel"] -> обираємо "Cancel" (DownArrow -> Enter)
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+
+            // 4. Повернулися до ["Remove product from bundle", "Exit"] -> обираємо "Exit" (DownArrow -> Enter)
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
+            _testConsole.Input.PushKey(ConsoleKey.Enter);
+
+            _testConsole.Input.PushKey(ConsoleKey.Enter);        // BackToMenuPrompt
+
+            string result = _productScreen.Create();
+
+            // Перевіряємо вивід панелі RenderCurrentBundleState
+            Assert.Contains("Pro Pack", _testConsole.Output);
+            Assert.Contains("Items count: 1", _testConsole.Output);
+            Assert.Contains("Bundle price (-10%):", _testConsole.Output);
+
+            // Перевіряємо, що товар залишився в збірці після Cancel
+            var createdBundle = _appData.Products.OfType<ProductBundle>().FirstOrDefault();
+            Assert.IsNotNull(createdBundle);
+            Assert.HasCount(1, createdBundle.Items);
+            Assert.AreEqual("Mousepad", createdBundle.Items.First().Name);
+            Assert.AreEqual("Back to menu", result);
+        }
+
+        [TestMethod]
         public void Create_BundleWithExistingProducts_FillsBundleAndAddsToCatalog() {
             var supplier = new Supplier(3, "BundleSupply", "b@supply.com", "+380931112233", 4.0);
             _appData.Suppliers.Add(supplier);
@@ -204,6 +389,7 @@ namespace OOP_UnitTests.Screens {
             _testConsole.Input.PushKey(ConsoleKey.Enter);        // Постачальник
             _testConsole.Input.PushTextWithEnter("10");          // Знижка набору 10%
             _testConsole.Input.PushKey(ConsoleKey.Enter);        // У FillBundle обираємо "Mousepad"
+            _testConsole.Input.PushKey(ConsoleKey.DownArrow);
             _testConsole.Input.PushKey(ConsoleKey.Enter);        // У FillBundle обираємо "Exit"
             _testConsole.Input.PushKey(ConsoleKey.Enter);        // BackToMenuPrompt
             string result = _productScreen.Create();

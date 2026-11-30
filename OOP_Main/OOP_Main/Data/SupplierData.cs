@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 namespace OOP_Main.Repositories {
-    public class SupplierData: BaseDataRepository<Supplier, int> {
+    public class SupplierData: DataRepository<Supplier, int> {
         public List<Supplier> Suppliers => Items;
 
         public SupplierData() : base("DataStorage/suppliers.json") { }

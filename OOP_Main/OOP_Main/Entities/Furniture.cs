@@ -90,7 +90,7 @@ namespace OOP_Main.Entities {
         }
 
         public override double CalculateShippingCost() {
-            return Tools.RoundPrice((Weight * 0.5) + (Width * Length * Height * 0.0001));
+            return PriceTools.RoundPrice((Weight * 0.5) + (Width * Length * Height * 0.0001));
         }
     }
 }
