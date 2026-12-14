@@ -1,4 +1,5 @@
 ﻿using BenchmarkDotNet.Running;
+using OOPRecordsBenchmark;
 
 namespace OOP_Lab8Benchmark {
     internal class Program {
