@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8' />
+<title>OOPRecordsBenchmark.RecordsBenchmarkTest-20261214-232622</title>
+
+<style type="text/css">
+	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
+	td, th { padding: 6px 13px; border: 1px solid #ddd; text-align: right; }
+	tr { background-color: #fff; border-top: 1px solid #ccc; }
+	tr:nth-child(even) { background: #f8f8f8; }
+</style>
+</head>
+<body>
+<pre><code>
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26300.10251)
+12th Gen Intel Core i5-12450HX 2.40GHz, 1 CPU, 12 logical and 8 physical cores
+.NET SDK 10.0.103
+  [Host]   : .NET 9.0.20 (9.0.20, 9.0.2026.41315), X64 RyuJIT x86-64-v3 [AttachedDebugger]
+  ShortRun : .NET 9.0.20 (9.0.20, 9.0.2026.41315), X64 RyuJIT x86-64-v3
+</code></pre>
+<pre><code>Job=ShortRun  IterationCount=3  LaunchCount=1  
+WarmupCount=3  
+</code></pre>
+
+<table>
+<thead><tr><th>Method           </th><th>N</th><th>Mean  </th><th>Error  </th><th>StdDev </th><th>Ratio</th><th>RatioSD</th><th>Rank</th><th>Gen0</th><th>Allocated</th><th>Alloc Ratio</th>
+</tr>
+</thead><tbody><tr><td>Create_Class</td><td>100</td><td>436.88 ns</td><td>1,961.91 ns</td><td>107.539 ns</td><td>1.05</td><td>0.34</td><td>2</td><td>0.6375</td><td>4000 B</td><td>1.00</td>
+</tr><tr><td>Create_RecordClass</td><td>100</td><td>499.63 ns</td><td>59.68 ns</td><td>3.271 ns</td><td>1.20</td><td>0.29</td><td>2</td><td>0.6375</td><td>4000 B</td><td>1.00</td>
+</tr><tr><td>Create_RecordStruct</td><td>100</td><td>58.16 ns</td><td>24.93 ns</td><td>1.367 ns</td><td>0.14</td><td>0.03</td><td>1</td><td>-</td><td>-</td><td>0.00</td>
+</tr><tr><td>MutateCopy_Class</td><td>100</td><td>569.46 ns</td><td>770.25 ns</td><td>42.220 ns</td><td>1.37</td><td>0.34</td><td>2</td><td>0.6375</td><td>4000 B</td><td>1.00</td>
+</tr><tr><td>MutateCopy_RecordClass</td><td>100</td><td>596.59 ns</td><td>520.88 ns</td><td>28.551 ns</td><td>1.43</td><td>0.35</td><td>2</td><td>0.6375</td><td>4000 B</td><td>1.00</td>
+</tr><tr><td>MutateCopy_RecordStruct</td><td>100</td><td>63.10 ns</td><td>26.41 ns</td><td>1.447 ns</td><td>0.15</td><td>0.04</td><td>1</td><td>-</td><td>-</td><td>0.00</td>
+</tr><tr><td>Create_Class</td><td>10000</td><td>47,629.03 ns</td><td>79,593.93 ns</td><td>4,362.812 ns</td><td>1.01</td><td>0.11</td><td>3</td><td>63.7512</td><td>400000 B</td><td>1.00</td>
+</tr><tr><td>Create_RecordClass</td><td>10000</td><td>45,269.23 ns</td><td>64,520.22 ns</td><td>3,536.571 ns</td><td>0.96</td><td>0.10</td><td>3</td><td>63.7512</td><td>400000 B</td><td>1.00</td>
+</tr><tr><td>Create_RecordStruct</td><td>10000</td><td>4,488.43 ns</td><td>6,941.99 ns</td><td>380.514 ns</td><td>0.09</td><td>0.01</td><td>1</td><td>-</td><td>-</td><td>0.00</td>
+</tr><tr><td>MutateCopy_Class</td><td>10000</td><td>52,108.71 ns</td><td>92,467.55 ns</td><td>5,068.458 ns</td><td>1.10</td><td>0.13</td><td>3</td><td>63.7512</td><td>400000 B</td><td>1.00</td>
+</tr><tr><td>MutateCopy_RecordClass</td><td>10000</td><td>48,335.01 ns</td><td>295,208.87 ns</td><td>16,181.394 ns</td><td>1.02</td><td>0.31</td><td>3</td><td>63.7207</td><td>400000 B</td><td>1.00</td>
+</tr><tr><td>MutateCopy_RecordStruct</td><td>10000</td><td>5,605.94 ns</td><td>110.87 ns</td><td>6.077 ns</td><td>0.12</td><td>0.01</td><td>2</td><td>-</td><td>-</td><td>0.00</td>
+</tr></tbody></table>
+</body>
+</html>
